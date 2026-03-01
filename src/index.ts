@@ -1,5 +1,6 @@
 import { Hono } from "hono";
 import SteamUser from "steam-user";
+import { html } from "./ui";
 
 const app = new Hono();
 
@@ -216,6 +217,26 @@ process.on("SIGINT", shutdown);
 process.on("SIGTERM", shutdown);
 
 attemptLogin();
+
+app.get("/", (c) => {
+  return c.html(html);
+});
+
+app.post("/relogin", (c) => {
+  console.log("Force re-login requested");
+  isReady = false;
+  readyMessage = "Re-login requested...";
+
+  try {
+    client.logOff();
+  } catch (e) {}
+
+  setTimeout(() => {
+    attemptLogin();
+  }, 1000);
+
+  return c.json({ success: true, message: "Re-login initiated" });
+});
 
 app.get("/health", (c) => {
   const status = {
