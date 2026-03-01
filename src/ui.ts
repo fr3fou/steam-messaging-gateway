@@ -7,9 +7,9 @@ export const html = `<!DOCTYPE html>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background: #1b2838;
-      color: #c7d5e0;
+      font-family: 'Berkeley Mono', 'JetBrains Mono', 'SF Mono', monospace;
+      background: #08090a;
+      color: #e8eaed;
       min-height: 100vh;
       display: flex;
       align-items: center;
@@ -21,119 +21,136 @@ export const html = `<!DOCTYPE html>
       padding: 24px;
     }
     h1 {
-      font-size: 18px;
+      font-size: 13px;
       font-weight: 600;
-      color: #66c0f4;
+      color: #00d4ff;
       margin-bottom: 20px;
-      letter-spacing: 0.5px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
     }
     .status-card {
-      background: #171a21;
-      border: 1px solid #2a475e;
-      border-radius: 8px;
-      padding: 16px;
-      margin-bottom: 20px;
+      background: #0d0e10;
+      border: 1px solid #1a1b1e;
+      border-radius: 6px;
+      padding: 14px;
+      margin-bottom: 16px;
     }
     .status-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 6px 0;
-      font-size: 13px;
+      padding: 5px 0;
+      font-size: 12px;
     }
     .status-row + .status-row {
-      border-top: 1px solid #2a475e;
+      border-top: 1px solid #1a1b1e;
     }
-    .status-label { color: #8f98a0; }
-    .status-value { font-weight: 500; }
+    .status-label { color: #5f6368; }
+    .status-value { color: #9aa0a6; }
     .badge {
-      display: inline-block;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
       padding: 2px 8px;
-      border-radius: 4px;
-      font-size: 11px;
+      border-radius: 3px;
+      font-size: 10px;
       font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 0.5px;
     }
-    .badge-ready { background: #4c6b22; color: #a4d007; }
-    .badge-waiting { background: #5c4a1e; color: #f5a623; }
-    .badge-error { background: #5c1e1e; color: #f45050; }
+    .badge::before {
+      content: '';
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+    }
+    .badge-ready { background: rgba(52,211,153,0.1); color: #34d399; }
+    .badge-ready::before { background: #34d399; }
+    .badge-waiting { background: rgba(251,191,36,0.1); color: #fbbf24; }
+    .badge-waiting::before { background: #fbbf24; }
+    .badge-error { background: rgba(248,113,113,0.1); color: #f87171; }
+    .badge-error::before { background: #f87171; }
 
     .section {
-      background: #171a21;
-      border: 1px solid #2a475e;
-      border-radius: 8px;
-      padding: 16px;
-      margin-bottom: 16px;
+      background: #0d0e10;
+      border: 1px solid #1a1b1e;
+      border-radius: 6px;
+      padding: 14px;
+      margin-bottom: 12px;
     }
     .section h2 {
-      font-size: 13px;
+      font-size: 10px;
       font-weight: 600;
-      color: #8f98a0;
+      color: #5f6368;
       text-transform: uppercase;
-      letter-spacing: 0.5px;
-      margin-bottom: 12px;
+      letter-spacing: 1.5px;
+      margin-bottom: 10px;
     }
     input[type="text"] {
       width: 100%;
       padding: 10px 12px;
-      background: #1b2838;
-      border: 1px solid #2a475e;
-      border-radius: 6px;
-      color: #c7d5e0;
+      background: #08090a;
+      border: 1px solid #1a1b1e;
+      border-radius: 4px;
+      color: #e8eaed;
       font-size: 16px;
-      font-family: monospace;
-      letter-spacing: 4px;
+      font-family: 'Berkeley Mono', 'JetBrains Mono', 'SF Mono', monospace;
+      letter-spacing: 6px;
       text-align: center;
       outline: none;
       transition: border-color 0.2s;
     }
     input[type="text"]:focus {
-      border-color: #66c0f4;
+      border-color: #00d4ff;
     }
     input[type="text"]::placeholder {
       letter-spacing: normal;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      font-size: 13px;
+      font-size: 12px;
+      color: #3c4043;
     }
     button {
       width: 100%;
-      padding: 10px;
+      padding: 9px;
       border: none;
-      border-radius: 6px;
-      font-size: 14px;
+      border-radius: 4px;
+      font-size: 11px;
       font-weight: 600;
+      font-family: 'Berkeley Mono', 'JetBrains Mono', 'SF Mono', monospace;
+      text-transform: uppercase;
+      letter-spacing: 1px;
       cursor: pointer;
       transition: opacity 0.2s;
     }
-    button:hover { opacity: 0.85; }
-    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    button:hover { opacity: 0.8; }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
     .btn-primary {
-      background: #1a9fff;
-      color: #fff;
+      background: #00d4ff;
+      color: #08090a;
       margin-top: 10px;
     }
     .btn-danger {
-      background: #5c1e1e;
-      color: #f45050;
-      border: 1px solid #7a2a2a;
+      background: transparent;
+      color: #f87171;
+      border: 1px solid rgba(248,113,113,0.2);
     }
+    .btn-danger:hover { background: rgba(248,113,113,0.05); }
     .toast {
       position: fixed;
       bottom: 24px;
       left: 50%;
       transform: translateX(-50%);
-      padding: 10px 20px;
-      border-radius: 6px;
-      font-size: 13px;
+      padding: 8px 16px;
+      border-radius: 4px;
+      font-size: 11px;
       font-weight: 500;
+      font-family: 'Berkeley Mono', 'JetBrains Mono', 'SF Mono', monospace;
       opacity: 0;
       transition: opacity 0.3s;
       pointer-events: none;
     }
     .toast.show { opacity: 1; }
-    .toast-success { background: #4c6b22; color: #a4d007; }
-    .toast-error { background: #5c1e1e; color: #f45050; }
+    .toast-success { background: rgba(52,211,153,0.15); color: #34d399; border: 1px solid rgba(52,211,153,0.2); }
+    .toast-error { background: rgba(248,113,113,0.15); color: #f87171; border: 1px solid rgba(248,113,113,0.2); }
   </style>
 </head>
 <body>
@@ -162,12 +179,12 @@ export const html = `<!DOCTYPE html>
     <div class="section" id="auth-section">
       <h2>Steam Guard Code</h2>
       <input type="text" id="code-input" placeholder="Enter code" maxlength="5" autocomplete="off" />
-      <button class="btn-primary" id="submit-code" onclick="submitCode()">Submit Code</button>
+      <button class="btn-primary" id="submit-code" onclick="submitCode()">Submit</button>
     </div>
 
     <div class="section">
-      <h2>Force Re-login</h2>
-      <button class="btn-danger" id="relogin-btn" onclick="forceRelogin()">Re-login</button>
+      <h2>Actions</h2>
+      <button class="btn-danger" id="relogin-btn" onclick="forceRelogin()">Force Re-login</button>
     </div>
   </div>
 
@@ -242,7 +259,7 @@ export const html = `<!DOCTYPE html>
         showToast('Request failed', 'error');
       } finally {
         btn.disabled = false;
-        btn.textContent = 'Submit Code';
+        btn.textContent = 'Submit';
       }
     }
 
@@ -264,16 +281,14 @@ export const html = `<!DOCTYPE html>
         showToast('Request failed', 'error');
       } finally {
         btn.disabled = false;
-        btn.textContent = 'Re-login';
+        btn.textContent = 'Force Re-login';
       }
     }
 
-    // Auto-submit on 5 chars
     document.getElementById('code-input').addEventListener('input', (e) => {
       if (e.target.value.length === 5) submitCode();
     });
 
-    // Enter key
     document.getElementById('code-input').addEventListener('keydown', (e) => {
       if (e.key === 'Enter') submitCode();
     });
