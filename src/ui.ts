@@ -95,8 +95,6 @@ export const html = `<!DOCTYPE html>
       color: #e8eaed;
       font-size: 16px;
       font-family: 'Berkeley Mono', 'JetBrains Mono', 'SF Mono', monospace;
-      letter-spacing: 6px;
-      text-align: center;
       outline: none;
       transition: border-color 0.2s;
     }
@@ -104,9 +102,19 @@ export const html = `<!DOCTYPE html>
       border-color: #00d4ff;
     }
     input[type="text"]::placeholder {
-      letter-spacing: normal;
       font-size: 12px;
       color: #3c4043;
+    }
+    .code-input {
+      letter-spacing: 6px;
+      text-align: center;
+    }
+    .code-input::placeholder {
+      letter-spacing: normal !important;
+    }
+    .msg-input {
+      letter-spacing: normal;
+      text-align: left;
     }
     button {
       width: 100%;
@@ -128,12 +136,48 @@ export const html = `<!DOCTYPE html>
       color: #08090a;
       margin-top: 10px;
     }
+    .btn-send {
+      background: #34d399;
+      color: #08090a;
+      margin-top: 10px;
+    }
     .btn-danger {
       background: transparent;
       color: #f87171;
       border: 1px solid rgba(248,113,113,0.2);
     }
     .btn-danger:hover { background: rgba(248,113,113,0.05); }
+    .btn-inline {
+      width: auto;
+      display: inline-block;
+      padding: 4px 10px;
+      font-size: 10px;
+      margin-top: 0;
+    }
+    .chat-log {
+      max-height: 200px;
+      overflow-y: auto;
+      margin-bottom: 10px;
+      border: 1px solid #1a1b1e;
+      border-radius: 4px;
+      background: #08090a;
+    }
+    .chat-log:empty { display: none; }
+    .chat-msg {
+      padding: 8px 10px;
+      font-size: 11px;
+      border-bottom: 1px solid #1a1b1e;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .chat-msg:last-child { border-bottom: none; }
+    .chat-msg-text { color: #e8eaed; flex: 1; word-break: break-word; }
+    .chat-msg-time { color: #3c4043; font-size: 10px; white-space: nowrap; }
+    .chat-msg-status { font-size: 10px; white-space: nowrap; }
+    .chat-msg-ok { color: #34d399; }
+    .chat-msg-err { color: #f87171; }
     .toast {
       position: fixed;
       bottom: 24px;
@@ -176,9 +220,16 @@ export const html = `<!DOCTYPE html>
       </div>
     </div>
 
+    <div class="section" id="chat-section">
+      <h2>Send Message</h2>
+      <div class="chat-log" id="chat-log"></div>
+      <input type="text" id="msg-input" class="msg-input" placeholder="Type a message..." autocomplete="off" />
+      <button class="btn-send" id="send-btn" onclick="sendMessage()">Send</button>
+    </div>
+
     <div class="section" id="auth-section">
       <h2>Steam Guard Code</h2>
-      <input type="text" id="code-input" placeholder="Enter code" maxlength="5" autocomplete="off" />
+      <input type="text" id="code-input" class="code-input" placeholder="Enter code" maxlength="5" autocomplete="off" />
       <button class="btn-primary" id="submit-code" onclick="submitCode()">Submit</button>
     </div>
 
@@ -191,6 +242,8 @@ export const html = `<!DOCTYPE html>
   <div class="toast" id="toast"></div>
 
   <script>
+    let isReady = false;
+
     function showToast(msg, type) {
       const t = document.getElementById('toast');
       t.textContent = msg;
@@ -206,10 +259,29 @@ export const html = `<!DOCTYPE html>
       return h + 'h ' + m + 'm';
     }
 
+    function formatTime(date) {
+      return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    }
+
+    function addChatMessage(text, success) {
+      const log = document.getElementById('chat-log');
+      const div = document.createElement('div');
+      div.className = 'chat-msg';
+      div.innerHTML =
+        '<span class="chat-msg-text">' + text.replace(/</g, '&lt;') + '</span>' +
+        '<span class="chat-msg-time">' + formatTime(new Date()) + '</span>' +
+        '<span class="chat-msg-status ' + (success ? 'chat-msg-ok' : 'chat-msg-err') + '">' +
+        (success ? '✓' : '✗') + '</span>';
+      log.appendChild(div);
+      log.scrollTop = log.scrollHeight;
+    }
+
     async function fetchStatus() {
       try {
         const res = await fetch('/health');
         const data = await res.json();
+
+        isReady = data.ready;
 
         const badge = document.getElementById('status-badge');
         if (data.ready) {
@@ -226,9 +298,44 @@ export const html = `<!DOCTYPE html>
         document.getElementById('status-message').textContent = data.message || '—';
         document.getElementById('status-steamid').textContent = data.steamId || '—';
         document.getElementById('status-uptime').textContent = data.uptime ? formatUptime(data.uptime) : '—';
+
+        document.getElementById('send-btn').disabled = !data.ready;
+        document.getElementById('msg-input').disabled = !data.ready;
       } catch (e) {
         document.getElementById('status-badge').textContent = 'unreachable';
         document.getElementById('status-badge').className = 'badge badge-error';
+        document.getElementById('send-btn').disabled = true;
+        document.getElementById('msg-input').disabled = true;
+      }
+    }
+
+    async function sendMessage() {
+      const input = document.getElementById('msg-input');
+      const msg = input.value.trim();
+      if (!msg) return;
+
+      const btn = document.getElementById('send-btn');
+      btn.disabled = true;
+
+      try {
+        const res = await fetch('/send', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message: msg }),
+        });
+        const data = await res.json();
+        addChatMessage(msg, data.success);
+        if (data.success) {
+          input.value = '';
+        } else {
+          showToast(data.error || 'Failed to send', 'error');
+        }
+      } catch (e) {
+        addChatMessage(msg, false);
+        showToast('Request failed', 'error');
+      } finally {
+        btn.disabled = !isReady;
+        input.focus();
       }
     }
 
@@ -291,6 +398,10 @@ export const html = `<!DOCTYPE html>
 
     document.getElementById('code-input').addEventListener('keydown', (e) => {
       if (e.key === 'Enter') submitCode();
+    });
+
+    document.getElementById('msg-input').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') sendMessage();
     });
 
     fetchStatus();
