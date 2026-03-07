@@ -58,8 +58,8 @@ function attemptLogin(isRetry = false) {
   if (isRetry) {
     loginAttempts++;
     if (loginAttempts >= MAX_LOGIN_ATTEMPTS) {
-      console.error(`Failed after ${MAX_LOGIN_ATTEMPTS} attempts`);
-      readyMessage = `Failed after ${MAX_LOGIN_ATTEMPTS} attempts`;
+      console.error(`Failed after ${MAX_LOGIN_ATTEMPTS} attempts, waiting for manual intervention via /auth or /relogin`);
+      readyMessage = `Failed after ${MAX_LOGIN_ATTEMPTS} attempts — use web UI to re-login`;
       return;
     }
   } else {
@@ -225,6 +225,7 @@ app.get("/", (c) => {
 app.post("/relogin", (c) => {
   console.log("Force re-login requested");
   isReady = false;
+  loginAttempts = 0;
   readyMessage = "Re-login requested...";
 
   try {
